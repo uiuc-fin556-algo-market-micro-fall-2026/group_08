@@ -47,6 +47,13 @@ No passwords, tokens or market data rows are stored in this file.
       314 NQ up bursts:   QQQ up 285, down 28, flat 1;  average +$0.073 (NQ +3.53 points)
     Note: in the response files + means "same direction as NQ", not "up".
 
+12) Daily output reduced to 2 files: bursts_<day>.csv and reactions_<day>.csv. They replace the 4 files of step 9 and hold everything
+    planned in section 5B (activity per 1 ms, random-time baseline, first trade, buys and sells), with real up/down signs.
+    Checked on 3 Mar: all price moves are identical to the earlier files.
+13) Found: Nasdaq does not publish the real side of trades against hidden orders (kind P). The team parser marks them all as sells. Here their
+    side is taken from the trade price against the mid-price (same for IEX, which has no side). Side known for 98% of trades near bursts.
+14) Made the code run on a personal computer and pushed it to the private GitHub repo dishant9988/burst.
+
 ======================================================================
 2. DATA
 ======================================================================
@@ -96,6 +103,12 @@ Burst size from the previous day:
   3 Mar    26 Feb               1.56                4.0      165
   4 Mar    3 Mar                2.37                6.0      41
 
+First reaction on Nasdaq after a burst, 3 Mar, fixed K = 2.5, median ms to the first price change in the expected direction:
+                QQQ    TQQQ   NVDA   NVDL   SQQQ   TSLA   TSLL
+  NQ down       2.1    2.5    3.6    4.0    4.0    4.8    5.1
+  NQ up         2.3    2.9    3.4    4.0    4.0    4.7    5.2
+  random time   35-42  57-59  47-61  65-84  90-113 77-87  106-140
+
 ======================================================================
 5. LIMITS TO MENTION IN THE REPORT
 ======================================================================
@@ -104,10 +117,10 @@ Burst size from the previous day:
 - Times compare clocks at different exchanges; a clock offset would shift the measured delay.
 - IEX has few usable quotes for TSLA and NVDL.
 - The volatility scaling may be too strong (4 Mar: 41 bursts). To be checked on more days.
-- There is no random-time baseline yet, so part of the response could be normal price movement.
+- 3 Mar: at random times the average move is about zero and first reactions are about 10 times slower or more. Check on more days.
 
 ======================================================================
-5B. REPORT CHART PLAN: HIT-ORDER HEATMAPS (PLAN ONLY, NOT BUILT YET)
+5B. REPORT CHART PLAN: HIT-ORDER HEATMAPS (DATA READY, CHARTS NOT BUILT YET)
 ======================================================================
 Guide picture: burst/burst_guide.png (made-up demo numbers; our charts must use real data).
 Question: after an NQ burst, do the symbols react in the same order every time?
@@ -141,7 +154,7 @@ What the daily files need for these charts:
   to add          baseline_<day>.csv   the same measurements at random times without a burst                    (chart 3)
   to add          hits_<day>.csv       per burst and symbol: first trade, buy/sell trades and shares in 0-5, 5-10, 10-50,
                                        50-100 ms, real price before the burst and real move in $ (up/down sign)
-  New files are used so that the 4 files already on Box do not have to be replaced.
+  DONE 19 Dec: these three are columns or rows of reactions_<day>.csv and bursts_<day>.csv (set = random is the baseline).
 
 ======================================================================
 6. COMMANDS
