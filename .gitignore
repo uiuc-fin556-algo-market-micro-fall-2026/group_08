@@ -1,0 +1,10 @@
+tmp_box/
+box_results/
+*.so
+*.log
+.box_pipeline.lock
+__pycache__/
+.env*
+views/
+!.env.example
+*.parquet
