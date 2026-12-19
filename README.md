@@ -19,6 +19,8 @@ Price study only: no trading costs, no profit.
 
 ## Run
 
+All commands for daily runs are in `command.md`. The main ones:
+
     python box_pipeline.py list                                    # dates with CME + IEX + Nasdaq
     python box_pipeline.py run --days 20250303                     # one day
     python box_pipeline.py run --from 2025-03-03 --to 2025-03-14   # a date range

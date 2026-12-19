@@ -68,7 +68,7 @@ Nasdaq has 4 files per day. Decision: the burst study uses only ticks.
   crosses  final auction price and size, 2 rows per symbol per day: not used
   mpid     orders where the firm showed its ID; most orders are anonymous: not used
 Symbols: NQ, QQQ, TQQQ, SQQQ, NVDA, NVDL, TSLA, TSLL. Bursts: 09:30-16:00 New York time.
-42 dates have all three feeds. Missing:
+57 dates have all three feeds (checked 19 Dec; it was 42 before more IEX files were added to Box). Missing on the first check:
   CME     Feb 27, Feb 28 (raw files are on the VM, not parsed), Apr 8, Apr 9 (no data). Apr 4 is a partial capture.
   IEX     Feb 7, Feb 10-14, Feb 18-21, Apr 24, Apr 25, Apr 28-30
   Nasdaq  nothing missing
@@ -146,7 +146,7 @@ Rules:
   - Entropy: low = fixed order, high = random. Fully random with 7 symbols = log2(7) = 2.81 bits (the guide has 8 symbols = 3).
   - Compare with random times: symbols with many quote updates can look "first" by chance.
   - Symbols with no price change within 100 ms, and ties, need a fixed rule (to be decided and written in the report).
-Days: Nasdaq + CME = 57 days. Nasdaq + IEX + CME = 42 days.
+Days: Nasdaq + CME = 57 days. Nasdaq + IEX + CME = 57 days (19 Dec; 42 before).
 
 What the daily files need for these charts:
   already saved   first price change per symbol and venue, price move at 0-250 ms, quiet/busy, direction, burst size
@@ -232,3 +232,13 @@ All ready dates:
 2026-12-19 06:12:12  python3 box_pipeline.py run --days 20250303 --redo
 2026-12-19 06:28:01      20250303 previous day 20250226: volatility 1.56x reference -> K_vol 4 points: 82 up / 83 down, 41 quiet
 2026-12-19 06:28:04      [1/1] 20250303 OK: 1.76 GB in 140s, study 768s, 314 up / 308 down bursts, 162 quiet, IEX crossed max 0.00%
+2026-12-19 06:39:41  python3 box_send.py check --days 20250303
+2026-12-19 06:39:52  python3 box_send.py send --days 20250303
+2026-12-19 06:40:00      Box upload 20250303/bursts_20250303.csv: uploaded 135.2 KB, size and SHA-1 ok
+2026-12-19 06:40:04      Box upload 20250303/reactions_20250303.csv: uploaded 5.7 MB, size and SHA-1 ok
+2026-12-19 06:40:12  python3 box_send.py check --days 20250303
+2026-12-19 06:42:11  python3 box_pipeline.py list
+2026-12-19 06:43:14  python3 burst_delay.py --from 20250303 --to 20250303
+2026-12-19 06:43:53  python3 box_summary.py
+2026-12-19 06:44:12  python3 box_summary.py --vol
+2026-12-19 06:44:23  python3 burst_view.py --day 20250303 --time 09:49:32
