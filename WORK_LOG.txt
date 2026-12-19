@@ -37,7 +37,8 @@ No passwords, tokens or market data rows are stored in this file.
 
 10) Made box_send.py: upload only, to the Box folder FIN_556_Results (id 448977465034), one subfolder per day. It uses its
     own Box app (burst/.env.upload) and refuses delete, move, rename and overwrite. Login done 19 Dec; redirect address
-    http://localhost:8765/callback. Uploaded an empty test file and the 4 files of 3 Mar.
+    http://localhost:8765/callback. Uploaded an empty test file and the 4 files of 3 Mar
+    (later replaced, see step 15).
     Commands:  python3 box_send.py check --days 20250303     python3 box_send.py send --days 20250303
 
 11) Made burst_view.py: exact NQ and ETF quotes around one burst, with real up/down signs. Output in views/ (licensed prices: do
@@ -45,7 +46,6 @@ No passwords, tokens or market data rows are stored in this file.
     Checked 3 Mar with real quotes (no estimate), QQQ 100 ms after the burst compared with just before it:
       308 NQ down bursts: QQQ down 280, up 26, flat 2;  average -$0.077 (NQ -3.66 points)
       314 NQ up bursts:   QQQ up 285, down 28, flat 1;  average +$0.073 (NQ +3.53 points)
-    Note: in the response files + means "same direction as NQ", not "up".
 
 12) Daily output reduced to 2 files: bursts_<day>.csv and reactions_<day>.csv. They replace the 4 files of step 9 and hold everything
     planned in section 5B (activity per 1 ms, random-time baseline, first trade, buys and sells), with real up/down signs.
@@ -53,13 +53,15 @@ No passwords, tokens or market data rows are stored in this file.
 13) Found: Nasdaq does not publish the real side of trades against hidden orders (kind P). The team parser marks them all as sells. Here their
     side is taken from the trade price against the mid-price (same for IEX, which has no side). Side known for 98% of trades near bursts.
 14) Made the code run on a personal computer and pushed it to the private GitHub repo dishant9988/burst.
+15) The old 4 files of 3 Mar were deleted from Box by the user. The 2 new files were uploaded to FIN_556_Results/20250303, size and SHA-1 ok.
+16) Wrote command.md (how to run one day, a range or every day) and ran burst_delay.py on 3 Mar (table in section 4).
 
 ======================================================================
 2. DATA
 ======================================================================
 Box folder FIN556_CME:
   CME     cme_l1, cme_trades     NQ best bid/ask and trades (ES is in the files, not used)
-  IEX     iex_levels, ticks      price levels (used to rebuild best bid/ask); trades are downloaded, not used yet
+  IEX     iex_levels, ticks      price levels (used to rebuild best bid/ask); trades are used for first trade, buys and sells
   Nasdaq  ticks                  best bid/ask and trades (complete: 61 days, 3 Feb - 30 Apr)
 Download order: cme_l1, cme_trades, iex_levels, IEX ticks, Nasdaq ticks.
 Nasdaq has 4 files per day. Decision: the burst study uses only ticks.
@@ -78,8 +80,10 @@ Symbols: NQ, QQQ, TQQQ, SQQQ, NVDA, NVDL, TSLA, TSLL. Bursts: 09:30-16:00 New Yo
 ======================================================================
 Burst:       NQ mid-price moves at least K points within W = 5 ms. Triggers in the same direction within 100 ms are one burst.
 Quiet burst: at most 10 updates (NQ, QQQ, TQQQ, SQQQ) in the 20 ms before the move.
-Response:    mid-price change from just before the move to 0-250 ms after the burst start, in bps.
-             + = the direction NQ implies (SQQQ is flipped because it is inverse).
+Response:    mid-price change from just before the move to 0-250 ms after the burst start.
+             Daily files: real signs in $ (NQ in points), - = the price fell.
+             Summary and delay tables: bps, + = the direction NQ implies (SQQQ is flipped because it is inverse).
+Random times: one per fixed burst, within 5 minutes of it and at least 0.5 s from any burst. Baseline for comparison.
 K fixed:     2.5 points.
 K_vol:       2.5 x (NQ volatility on the previous trading day / NQ volatility on 12-14 Feb)
              volatility = standard deviation of 1-second NQ mid changes, 09:30-16:00
@@ -108,6 +112,15 @@ First reaction on Nasdaq after a burst, 3 Mar, fixed K = 2.5, median ms to the f
   NQ down       2.1    2.5    3.6    4.0    4.0    4.8    5.1
   NQ up         2.3    2.9    3.4    4.0    4.0    4.7    5.2
   random time   35-42  57-59  47-61  65-84  90-113 77-87  106-140
+
+Delay on Nasdaq, 3 Mar, all 622 bursts (up and down together), from burst_delay.py:
+                                         QQQ    TQQQ   SQQQ   NVDA   NVDL   TSLA   TSLL
+  first price change, median ms          2.2    2.6    4.0    3.5    4.0    4.7    5.2
+  average move reaches half its
+    100 ms size, ms                      5.0    4.9    5.8    5.0    5.7    8.4    7.3
+  average move after 100 ms, bps         1.5    4.7    4.6    2.4    5.0    2.5    6.2
+  moved in the expected direction, %     91     89     84     82     79     79     67
+  Bursts of 4 points or more (68) were not faster: first change 4.3-5.6 ms. Few bursts, one day only.
 
 ======================================================================
 5. LIMITS TO MENTION IN THE REPORT
@@ -148,13 +161,17 @@ Rules:
   - Symbols with no price change within 100 ms, and ties, need a fixed rule (to be decided and written in the report).
 Days: Nasdaq + CME = 57 days. Nasdaq + IEX + CME = 57 days (19 Dec; 42 before).
 
-What the daily files need for these charts:
-  already saved   first price change per symbol and venue, price move at 0-250 ms, quiet/busy, direction, burst size
-  to add          activity_<day>.csv   quote updates and trades per symbol in 1 ms steps around the bursts      (chart 2)
-  to add          baseline_<day>.csv   the same measurements at random times without a burst                    (chart 3)
-  to add          hits_<day>.csv       per burst and symbol: first trade, buy/sell trades and shares in 0-5, 5-10, 10-50,
-                                       50-100 ms, real price before the burst and real move in $ (up/down sign)
-  DONE 19 Dec: these three are columns or rows of reactions_<day>.csv and bursts_<day>.csv (set = random is the baseline).
+Everything these charts need is in the 2 daily files:
+  chart 1, 2      act_-20 ... act_39 (quote updates + trades per 1 ms)
+  chart 3, 4, 5   first_move_ms per symbol and venue; set = random is the baseline; quiet and nq_move_0ms for the comparisons
+  delay table     first_move_ms and move_0ms ... move_250ms
+
+FINAL PLAN (19 Dec)
+  1) Run box_pipeline.py for all 57 ready dates on the personal computer and upload the 2 files per day to FIN_556_Results.
+  2) Check the days: burst counts, failed days, Apr 4 (partial CME capture).
+  3) Run burst_delay.py and box_summary.py over all days.
+  4) Decide the rule for ties and for symbols with no price change within 100 ms.
+  5) Build charts 1-5 and put them in the final report with the limits of section 5.
 
 ======================================================================
 6. COMMANDS
@@ -181,8 +198,12 @@ One day (--redo repeats a finished day):
 A date range:
   python3 box_pipeline.py run --from 2025-03-03 --to 2025-03-14
 
-All ready dates:
+All ready dates (finished days are skipped):
   python3 box_pipeline.py run
+
+Upload, then delay table and chart over all finished days (full list in command.md):
+  python3 box_send.py send --from 2025-02-03 --to 2025-04-30
+  python3 burst_delay.py
 
 ======================================================================
 7. COMMANDS RUN (added automatically by the scripts, with date and time)
