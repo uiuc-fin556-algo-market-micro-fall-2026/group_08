@@ -1,0 +1,34 @@
+# logins: never commit
+.env*
+!.env.example
+
+# licensed exchange data and the result files made from it (large; kept on Illinois Box)
+*.parquet
+*.csv
+!sector_analysis_volatile_days/config/sectors.csv
+sector_analysis_volatile_days/output/
+iceberg_orders/iceberg_results/
+*.pcap*
+tmp_box/
+box_results
+FIN_556_Results
+old_parser/
+
+# not part of the final work (older versions, other courses, notes)
+FIN556_NQ_Burst_Study.pdf
+FIN589_*.pdf
+BRIEF.txt
+study.py
+
+# made by the computer
+.venv/
+__pycache__/
+*.so
+*.log
+.box_pipeline.lock
+.DS_Store
+views/
+
+
+# copy of FINAL_REPORT.tex and figures/ for Overleaf
+report/overleaf/
