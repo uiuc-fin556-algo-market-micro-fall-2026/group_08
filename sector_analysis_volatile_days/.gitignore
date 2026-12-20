@@ -1,0 +1,6 @@
+# local only: licensed tick-level data
+cache/
+*.parquet
+# run logs and an earlier summary, replaced by Section 7 of the final report
+logs/
+output/sector_deepdive.pdf

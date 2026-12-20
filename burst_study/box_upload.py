@@ -36,7 +36,7 @@ import requests
 API = "https://api.box.com/2.0"
 UPLOAD = "https://upload.box.com/api/2.0"
 DEFAULT_FOLDER = "448525405484"
-ENV_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+ENV_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
 SIMPLE_MAX = 50 * 1024 * 1024
 TOKEN_URL = "https://api.box.com/oauth2/token"
 AUTH_URL = "https://account.box.com/api/oauth2/authorize"

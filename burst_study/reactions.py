@@ -2,7 +2,7 @@
 import os, re
 import numpy as np, pandas as pd
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "box_results")
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "box_results")
 SIGN = {"SQQQ": -1}                       # inverse ETF: expected to move against NQ
 
 

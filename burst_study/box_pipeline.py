@@ -44,7 +44,7 @@ import numpy as np, pandas as pd, pyarrow as pa, pyarrow.compute, pyarrow.parque
 
 import burst_events as b, box_upload as bu, worklog
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+CODE = os.path.dirname(os.path.abspath(__file__)); HERE = os.path.dirname(CODE)      # HERE = the project folder (data, logins, logs)
 TMP, OUT = os.path.join(HERE, "tmp_box"), os.path.join(HERE, "box_results")
 VM_ENV = os.path.expanduser("~/Desktop/gitlab_repos/fin556-pcapkit/.env")      # the login already used on the lab VM
 if not os.path.exists(bu.ENV_FILE) and os.path.exists(VM_ENV): bu.ENV_FILE = VM_ENV
@@ -153,7 +153,7 @@ def iex_lib():
 
 
 def iex_cpp():
-    so, src = os.path.join(HERE, "iex_bbo.so"), os.path.join(HERE, "iex_bbo.cpp")
+    so, src = os.path.join(CODE, "iex_bbo.so"), os.path.join(CODE, "iex_bbo.cpp")
     if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src):
         subprocess.run(["g++", "-O2", "-shared", "-fPIC", "-o", so, src], check=True)
     L = ctypes.CDLL(so); p = lambda t: np.ctypeslib.ndpointer(t, flags="C")
