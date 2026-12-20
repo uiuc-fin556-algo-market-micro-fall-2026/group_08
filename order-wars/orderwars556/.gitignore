@@ -1,0 +1,14 @@
+data/
+signals/
+day_stats.csv
+*.log
+__pycache__/
+*.parquet
+.DS_Store
+# need our study folders, so they stay local
+build_battles.py
+build_views.py
+# team strategy: stays out of the public repository
+strategies/quote_shield.py
+# finished numbers are fine to share
+!results/*.csv
