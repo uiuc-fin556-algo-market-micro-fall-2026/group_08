@@ -51,4 +51,44 @@ for a,d in zip(BT,BD): jump+=d*3.*np.clip((tn-a)/(2*MS),0,1)
 bid_n=np.round((bid_n+jump)*4)/4; nx=np.sign(np.r_[bid_n[1:]-bid_n[:-1],0]); w_=np.clip(.5+.12*nx+G.normal(0,.18,N),.05,.95); tot=G.integers(4,16,N); bz=np.maximum(1,np.round(w_*tot)); qn=np.column_stack([bid_n,bz,bid_n+G.choice((.25,.5,.75),N,p=(.2,.6,.2)),np.maximum(1,tot-bz)])
 tq=np.sort(np.r_[times(N//2),near(500)]); m=len(tq); bq=np.round((bid_n[np.maximum(np.searchsorted(tn,tq-G.normal(4.6*MS,.5*MS,m).astype(np.int64))-1,0)]/40)*100)/100; nx=np.sign(np.r_[bq[1:]-bq[:-1],0]); w_=np.clip(.5+.12*nx+G.normal(0,.2,m),.03,.97); tot=G.integers(4,30,m)*20; bz=np.maximum(20,np.round(w_*tot)); qq=np.column_stack([bq,bz,bq+G.choice((.01,.02,.03),m,p=(.3,.5,.2)),np.maximum(20,tot-bz)])
 x=xstats.xray(D,dict(NQ=(tn,xstats.book(tn,qn)),NASDAQ=(tq,xstats.book(tq,qq)),IEX=(times(N//3),None)),[(int(a+1.7*MS),int(d),3.) for a,d in zip(BT,BD)],LO,HI); put(f"xray_{D}","XRAY",D,json.loads(json.dumps(x)))
+# ---- one clip with each order pattern planted in it, for the Close-up
+def planted(off,kind):
+    o=clip(off,0,0); e=o["ev"]; t0=120*MS
+    if kind=="ice":                                  # the ask stays at one price and refills while 60 contracts trade
+        e=[x for x in e if not (x[1]==0 and t0<=x[0]<=t0+220*MS)]; n=0; t=t0
+        while n<60: q=R.randint(1,3); e+=[[t,0,0,19999.75,R.randint(2,6),20000.,q],[t+2*MS,0,1,20000.,q]]; n+=q; t+=R.randint(4,9)*MS
+        p,size,shown,side,ven,end=20000.,n,3,-1,"NQ",t
+    elif kind=="hidden":
+        p=500.; z=[R.randint(3,9)*100 for _ in range(9)]; e+=[[t0+i*MS,2,2,p,q] for i,q in enumerate(z)]; size,shown,side,ven,end=sum(z),0,0,"Nasdaq",t0+8*MS
+    elif kind=="sweep":
+        z=[R.randint(1,6)*100 for _ in range(5)]; e+=[[t0+i*20_000,2,1,round(500.01+i*.01,2),q] for i,q in enumerate(z)]; p,size,shown,side,ven,end=500.05,sum(z),5,1,"Nasdaq",t0+80_000
+    else: p=499.92; e+=[[t0,3,3,1,p,3000],[t0+240*MS,3,3,1,p,0]]; size,shown,side,ven,end=3000,300,1,"IEX",t0+240*MS
+    o["ev"]=sorted(e,key=lambda x:(x[0],x[2]==0)); first=kind in ("hidden","sweep"); return o,[off-OPEN+(t0 if first else end),kind,side,p,size,shown,end-t0,ven]
+NAME=dict(ice="Iceberg-like refill",hidden="Large hidden order",sweep="Sweep",ghost="Vanishing wall"); sc=[]; evs=[]
+for (h,m),k in zip(((10,30),(11,45),(13,5),(14,20)),("ice","hidden","sweep","ghost")):
+    t=(h*3600+m*60)*S; o,ev=planted(t,k); put(f"clip_{D}_{t}","CLIP",str(t),o); evs.append(ev); sc.append([str(t),tod(t),f"{NAME[k]}, {ev[7]}"])
+cnt={}; [cnt.update({e[7]+" "+e[1]:1}) for e in evs]; put(f"pic_{D}","PIC",D,dict(day=D,count=cnt,typ=300,events=evs,scenes=sc))
+# ---- simulated days for the Big Picture. Only the last one is kept; the others give it yesterday's levels.
+import picture, bigpicture_files as BF, tempfile, shutil
+def big_day(day,start):
+    lo=ns(day,"09:30:00"); T=np.arange(lo+S,lo+23400*S+1,S); n=len(T); z=np.zeros(n)
+    for i in range(1,n): z[i]=z[i-1]*.9996+G.normal(0,.006)
+    c=np.round((start+np.cumsum(np.r_[0,np.repeat(G.normal(0,.00025,n//900),900)])[:n]+z)*100).astype(np.int64); u=1.8-1.3*np.sin(np.pi*np.arange(n)/n); v=np.cumsum((G.exponential(900,n)*u).astype(np.int64))
+    def side(g):
+        P=c[:,None]+(0 if g<0 else 1)+g*np.arange(5)[None,:]; Q=np.zeros((n,5),np.int64); cur=G.integers(1,9,(5,))*100
+        for i in range(n): k=G.random(5)<.18; cur=np.where(k,np.clip(G.lognormal(5.7,.6,5)//50*50,50,4000).astype(np.int64),cur); Q[i]=cur
+        w=np.column_stack([np.repeat(np.round(c[::600]/50)*50+g*50,600)[:n],np.repeat(G.integers(8,40,n//600)*100,600)[:n]]).astype(np.int64); return P,Q,Q.sum(1)*6,w
+    mid=c/100+.005; ev=[]
+    for t in np.sort(G.integers(600,23000,46)):
+        k=("ice","hidden","ghost","sweep","absorb")[G.integers(5)]; d=int(G.choice((-1,1))); q=int(G.integers(10,60)*100); ev.append([int(t)*S,k,0 if k=="hidden" else d,round(float(c[t])/100,2),q,5 if k=="sweep" else 300,30*S if k=="absorb" else 200*MS if k!="sweep" else 90_000,"IEX" if k=="ghost" else "Nasdaq"])
+    f=(T,mid,c/100,v,side(-1),side(1)); return dict(frames=picture.pack(f),events=ev,typ=300,levels=[[a,round(float(p),2),int(T[min(i,n-1)]//S)] for a,p,i in picture.levels(T,mid,S)]),float(c[-1])/100,c,v
+from engine import ns
+tmp=tempfile.mkdtemp(); last=500.
+for d in ("20000103","20000104","20000105","20000106"):
+    o,last,c,v=big_day(d,last); json.dump(o,open(f"{tmp}/{d}.json","w"))
+os.makedirs(tmp+"/out"); BF.bake({d:f"{tmp}/{d}.json" for d in ("20000103","20000104","20000105","20000106")},tmp+"/out","DEMO:QQQ","DEMO")
+open(HERE+"/demo/big_20000106.js","w").write("// Simulated. Contains no exchange data.\n"+open(tmp+"/out/big_20000106.js").read()); s=open(tmp+"/out/bigdays.js").read(); I=json.loads(s[s.index("=")+1:s.index(";window")]); I["days"]=["2000-01-06"]
+open(HERE+"/demo/bigdays.js","w").write("// Simulated. Contains no exchange data.\nwindow.BIGINFO="+json.dumps(I)+';window.BIGDAYS=[["2000-01-06","simulated day"]];\n'); shutil.rmtree(tmp)
+m=4*len(c); b=np.repeat(c,4)+G.choice((-1,0,0,0,1),m); vol=np.repeat(np.diff(np.r_[0,v]),4)//4; k=G.random((3,m)); calm=lambda:np.repeat(np.clip(G.lognormal(5.6,.7,m//3+1)//20*20,20,3000),3)[:m].astype(int).tolist()
+put("front_20000106","FRONT","2000-01-06",dict(t0=ns("20000106","09:30:00")/S,step=.25,n=m,bid=[int(b[0])]+np.diff(b).tolist(),gap=G.choice((1,2,2,3),m).tolist(),bs=calm(),az=calm(),buy=(vol*(k[0]<.3)*2).tolist(),sell=(vol*(k[1]<.3)*2).tolist(),hid=(vol*(k[2]<.12)*2).tolist()))
 print("demo/ written:",len(os.listdir(HERE+"/demo")),"files")

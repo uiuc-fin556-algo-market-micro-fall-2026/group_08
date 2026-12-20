@@ -8,4 +8,5 @@ for d in $DAYS; do
   [ -f "data/day_$d.js" ] || "$PY" build.py "$d"
   for s in $STRATEGIES; do [ -f "signals/${d}__$(basename "$s" .py).csv" ] || "$PY" run_strategy.py "$s" "$d"; done
 done
+"$PY" picture.py $DAYS                  # Big Picture and Close-up
 echo "all done"
