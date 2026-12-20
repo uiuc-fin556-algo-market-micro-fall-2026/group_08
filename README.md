@@ -1,92 +1,119 @@
-# Price Discovery Between Nasdaq-100 Futures and ETFs
+# Price Discovery Between Nasdaq-100 Futures and ETFs: Evidence from Price Bursts
 
-**FIN 556 Algorithmic Market Microstructure, Fall 2026, Group 8**
-Dishant Sarvaiya, Siddharth Verma, Pradeep Gandhe
-Professor David Lariviere, University of Illinois Urbana-Champaign
+**FIN 556 Algorithmic Market Microstructure, Fall 2026**<br>
+Gies College of Business, University of Illinois Urbana-Champaign
 
-| Deliverable | File |
-|---|---|
-| Final report (55 pages) | [fin556_fall2026_grp08_final_report.pdf](report/fin556_fall2026_grp08_final_report.pdf) |
-| Presentation (11 slides) | [fin556_fall2026_grp08_final_presentation.pptx](presentation/fin556_fall2026_grp08_final_presentation.pptx) |
+**Group 8:** Dishant Sarvaiya, Siddharth Verma, Pradeep Gandhe<br>
+**Professor:** David Lariviere
 
-## The project
+### Deliverables
 
-When Nasdaq-100 futures (NQ, traded near Chicago) jump, how fast and in what order do the related ETFs and stocks in New Jersey follow?
+- [Final Report](report/fin556_fall2026_grp08_final_report.pdf)
+- [Final Presentation](presentation/fin556_fall2026_grp08_final_presentation.pptx)
 
-We define a **burst** as an NQ move of at least 2.5 points within 5 milliseconds. Using CME, Nasdaq and IEX exchange feeds with nanosecond timestamps, we find **47,479 bursts on 58 trading days** (February 3 to April 30, 2025). After each one we follow QQQ, TQQQ, SQQQ, NVDA, NVDL, TSLA and TSLL for 250 milliseconds and compare the result with random times.
+### Contents
 
-This is a study of prices and quotes. None of the results are trading profits.
+1. [Overview](#1-overview)
+2. [Key Findings](#2-key-findings)
+3. [Data](#3-data)
+4. [Methodology](#4-methodology)
+5. [Repository Structure](#5-repository-structure)
+6. [Replication](#6-replication)
+7. [Contributions](#7-contributions)
 
-## Main findings
+## 1. Overview
 
-| Question | Answer | Report |
+This study measures how quickly, and in what order, Nasdaq-100 related securities respond to sudden price moves in the E-mini Nasdaq-100 futures contract (NQ). Using exchange feeds from CME, Nasdaq and IEX with nanosecond timestamps, we identify 47,479 price bursts on 58 trading days between February 3 and April 30, 2025, and follow seven securities for 250 milliseconds after each one.
+
+Two extensions examine sector responses and iceberg orders. Two applications use the results to protect passive quotes and to monitor market stress.
+
+The study measures quotes and markouts. None of the results should be read as trading profits.
+
+## 2. Key Findings
+
+| Topic | Finding | Report section |
 |---|---|---|
-| Does NQ lead? | Yes. QQQ first reacts after 3.5 ms (median), against 50 ms at random times. | 5.3, 5.5 |
-| How much of the move follows? | About 90% of each index ETF's stated leverage within 100 ms: 0.90 for QQQ, 2.74 for TQQQ, -2.75 for SQQQ. | 5.4 |
-| Is the order fixed? | No, but there is a clear tendency (Kendall's W = 0.52). QQQ is first in 50% of bursts. | 5.7 |
-| Are bursts linked to news? | The 10:00 minute, when many economic releases come out, holds 8.3% of a day's bursts. | 6 |
-| Which sectors react first? | Semiconductors and hardware, mainly because they are quoted most. Quote activity explains 76% of the differences between 99 stocks. | 7 |
-| Are iceberg orders involved? | Iceberg-like fills are 4.2 times as frequent as expected in the first 100 ms. This rests on three days, so it is suggestive only. | 8 |
-| Can the signal protect a market maker? | Yes. Pulling only the side at risk for 15 ms improves 100 ms markouts on 85% to 97% of days. | 9.1 |
-| Can it warn of stress early? | No. The fragility index (MPFI) describes current stress but does not forecast volatility. | 9.2 |
+| Price leadership | NQ leads. QQQ first reacts after 3.5 ms (median), compared with 50 ms at random times. | 5.3, 5.5 |
+| Pass-through | Index ETFs reflect about 90% of their stated leverage within 100 ms: 0.90 for QQQ, 2.74 for TQQQ and -2.75 for SQQQ. | 5.4 |
+| Order of reactions | The order is a tendency and not a fixed sequence (Kendall's W = 0.52). QQQ reacts first in 50% of bursts. | 5.7 |
+| News | The 10:00 minute, when many economic indicators are released, contains 8.3% of an average day's bursts. | 6 |
+| Sectors | Semiconductors and hardware respond first, mainly because of high quote activity, which explains 76% of the differences across 99 stocks. | 7 |
+| Iceberg orders | Iceberg-like fills are 4.2 times as frequent as expected in the first 100 ms. The evidence is suggestive and based on three days. | 8 |
+| Stale-quote shield | Pulling only the endangered quote for 15 ms improves 100 ms markouts on 85% to 97% of days. | 9.1 |
+| Fragility index (MPFI) | The index diagnoses current stress but gives no early warning of volatility. | 9.2 |
 
-## How it fits together
+## 3. Data
 
-```
-raw CME, Nasdaq and IEX captures
-        |
-   main_parser/                       raw messages to Parquet tables
-        |
-   burst_study/                       finds bursts, measures reactions (2 small files per day)
-        |
-        +-- sector_analysis_volatile_days/    99 more stocks on six volatile and normal days
-        +-- iceberg_orders/                   iceberg-like fills around bursts
-        +-- plumbing.py                       market fragility index (MPFI)
-
-   plot_shield_report.py              charts for the stale-quote shield
-   order-wars/                        order-book replayer, used to inspect the data by eye
-```
-
-| Folder or file | What it does | More |
+| Source | Feed | Use |
 |---|---|---|
-| `main_parser/` | pcapkit: multithreaded C++ and Python parsers for the three feeds | [README](main_parser/README.md) |
-| `burst_study/` | Main event study: download, burst detection, reactions, charts and the work log | below |
-| `sector_analysis_volatile_days/` | Sector extension (report Section 7) | below |
-| `iceberg_orders/` | Iceberg extension (Section 8) | below |
-| `plumbing.py` | Market Plumbing Fragility Index (Section 9.2) | below |
-| `plot_shield_report.py` | Charts for the stale-quote shield (Section 9.1) | below |
-| `order-wars/` | Order Wars replayer and the Order Wars 556 nanosecond version (Section 3.4) | [README](order-wars/README.md), [556](order-wars/orderwars556/README.md) |
-| `report/` | Final report, its figures and the script for the core study | |
-| `presentation/` | Final slides | |
+| CME Group | MDP 3.0 | NQ futures, used to define the bursts |
+| Nasdaq | TotalView-ITCH | ETF and stock quotes and trades |
+| IEX | DEEP | Second venue for the same securities |
 
-## Try it without any data
+**Securities:** QQQ, TQQQ, SQQQ, NVDA, NVDL, TSLA and TSLL. The sector extension adds 99 Nasdaq stocks on six days.
 
-**Order Wars 556:** download this repository as a ZIP, unzip it and open `order-wars/orderwars556/index.html` in a browser. The statistics cover the real trading days; the replays use a simulated day, because exchange data cannot be shared.
+**Coverage:** 58 of 61 trading days. April 4, 8 and 9 have no usable CME recording and are excluded without interpolation, so the most volatile part of the April selloff is only partly represented. The shield is tested on 59 days, because April 4 has complete Nasdaq data.
 
-**Original Order Wars:** `python3 order-wars/play.py` opens the battlefield replay with an invented demo book.
+**Licensing:** the exchange data is licensed and is not included in this repository. Result files are stored on Illinois Box. Never commit market data, `.env` or `.env.upload`.
 
-## Run the study
+## 4. Methodology
 
-Run every command from the main folder. You need Python 3.10 or newer.
+1. **Burst detection.** A burst is an NQ mid-price move of at least 2.5 index points within 5 milliseconds. Triggers in the same direction within 100 milliseconds form one burst.
+2. **Response measurement.** For each security we record the price change over 250 milliseconds, the first reaction and the order flow around the burst.
+3. **Control sample.** The same measurements are repeated at randomly selected times.
+4. **Inference.** Statistics are calculated by day and then averaged. In the main study, regressions weight each day equally and cluster standard errors by day.
+
+## 5. Repository Structure
+
+| Component | Location | Description | Report section |
+|---|---|---|---|
+| Feed parsers | [`main_parser/`](main_parser/README.md) | Converts raw CME, Nasdaq and IEX captures into Parquet tables | 3.2 |
+| Order Wars | [`order-wars/`](order-wars/README.md) | Interactive order-book replay and the [nanosecond version](order-wars/orderwars556/README.md) | 3.4 |
+| Event study | `burst_study/` | Burst detection, reaction measurement, charts and work log | 4 to 6 |
+| Sector analysis | `sector_analysis_volatile_days/` | Responses of 99 stocks by sector and market regime | 7 |
+| Iceberg test | `iceberg_orders/` | Iceberg-like fills around bursts | 8 |
+| Stale-quote shield | `plot_shield_report.py` | Charts of the shield backtest | 9.1 |
+| Fragility index | `plumbing.py` | Market Plumbing Fragility Index (MPFI) | 9.2 |
+| Report | `report/` | Final report, figures and the build script for the core study | |
+| Presentation | `presentation/` | Final presentation | |
+
+## 6. Replication
+
+### 6.1 Setup
+
+Python 3.10 or newer is required. Run all commands from the main folder.
 
     pip install -r requirements.txt
 
-**1. Get the results files.** Download `FIN_556_Results` from Illinois Box and put its day folders in `box_results/`. To rebuild them from the parsed feeds instead, see "Rebuild the daily files" below.
+Download `FIN_556_Results` from Illinois Box and place its day folders in `box_results/`.
 
-**2. Run an analysis.**
+### 6.2 Analysis
 
-    python burst_study/burst_delay.py --from 20250303 --to 20250314            # reaction delay of each symbol
-    python burst_study/box_summary.py --from 20250303 --to 20250314            # average moves
-    python sector_analysis_volatile_days/sector_deepdive.py --confirmed        # sector extension (downloads Nasdaq files from Box)
-    python iceberg_orders/iceberg_test.py                                      # iceberg extension (needs the Feb 12-14 tick files, not included)
-    python plumbing.py --data-dir box_results --bucket-min 15 --out-dir plumbing_results_15m    # fragility index
+| Step | Command |
+|---|---|
+| Average price response | `python burst_study/box_summary.py --from 20250303 --to 20250314` |
+| Reaction delay by symbol | `python burst_study/burst_delay.py --from 20250303 --to 20250314` |
+| Sector analysis | `python sector_analysis_volatile_days/sector_deepdive.py --confirmed` |
+| Iceberg test | `python iceberg_orders/iceberg_test.py` |
+| Fragility index | `python plumbing.py --data-dir box_results --bucket-min 15 --out-dir plumbing_results_15m` |
+| Core report | `python report/build_report.py` |
 
-`plot_shield_report.py` draws its charts from `shield_results/`, the output of the shield backtest (`shield.py`). Neither is included in this repository.
+Notes:
+- The sector analysis downloads CME and Nasdaq files from Box. The iceberg test needs the February 12 to 14 tick files, which are not included.
+- `plot_shield_report.py` reads `shield_results/`, the output of the backtest `shield.py`. Neither is included here.
+- `build_report.py` rebuilds the core study. The final report was completed in LaTeX and adds the Order Wars and Applications sections. The script saves under the same file name, so keep a copy of the final report before running it.
 
-`report/build_report.py` rebuilds the figures, tables and text of the core study. The final PDF was completed in LaTeX and adds the Order Wars and Applications sections. The script saves under the same PDF name, so keep a copy of the final report before running it.
+### 6.3 Interactive demonstration
+
+No market data is needed.
+
+- **Order Wars 556:** download and unzip this repository, then open `order-wars/orderwars556/index.html` in a browser. Statistics cover the actual trading days; the replays use a simulated day.
+- **Order Wars:** run `python3 order-wars/play.py`, which uses a simulated order book.
+
+### 6.4 Further detail
 
 <details>
-<summary><b>Rebuild the daily files</b> (needs access to the course data on Box)</summary>
+<summary><b>Rebuilding the daily files</b> (needs access to the course data on Box)</summary>
 
 1. Allow about 10 GB of free disk and 16 GB of memory. A C++ compiler (`g++`) is optional and speeds up IEX.
 2. Copy `.env.example` to `.env` (download app) and to `.env.upload` (upload app), and fill in each app's client ID and secret. Use one computer per login, because Box tokens renew themselves.
@@ -109,7 +136,7 @@ Each day is downloaded, checked (size and SHA-1), processed and saved, and the r
 </details>
 
 <details>
-<summary><b>What is in the daily files</b></summary>
+<summary><b>Contents of the daily files</b></summary>
 
 - `bursts_<day>.csv`: one row per event, with time, direction, NQ move in points, and quiet or busy market.
 - `reactions_<day>.csv`: one row per event, venue (XNAS, IEXG, XCME) and symbol.
@@ -124,19 +151,25 @@ IEX quotes wider than 20 bps are ignored. Nasdaq does not publish the side of tr
 
 </details>
 
-## Data
+## 7. Contributions
 
-- **The exchange data is licensed and is not in this repository.** Never commit captures, tick data, `.env` or `.env.upload`. Result files are on Illinois Box.
-- **Missing days:** April 4 (the CME recording stops before the open), April 8 and April 9 (empty CME folders). We leave them out and do not fill them in. Because they fall in the April selloff, its most volatile part is only partly covered.
-- **Sample sizes differ by section:** the main study uses 58 days. The shield uses 59, because April 4 has full Nasdaq data. Order Wars 556 lists all 61 trading days.
+**Dishant Sarvaiya**
+- Parser and CME data: parsing of the CME futures captures, and the pipeline that processes days in parallel, checks the files and uploads them to Box
+- NQ burst event study: burst detection, reaction measurement and validation
+- Sector analysis and iceberg order test
+- Core report and its build script
 
-## Contributions
+**Siddharth Verma**
+- Parser: the pcapkit toolkit for CME, Nasdaq and IEX
+- Order Wars and Order Wars 556: order-book replay, interactive modules and daily statistics
 
-| Member | Work |
-|---|---|
-| **Dishant Sarvaiya** | Parser and CME data: parsing of the CME futures captures, and the pipeline that runs several days in parallel, checks the files and uploads them to Box (`main_parser/engine/pipeline_parse_and_upload.py`). NQ burst event study: burst detection, reaction measurement, Box pipeline and validation (`burst_study/`). Sector analysis (`sector_analysis_volatile_days/`) and iceberg test (`iceberg_orders/`). Core report and its build script (`report/`). |
-| **Siddharth Verma** | Parser: the pcapkit toolkit for CME, Nasdaq and IEX (`main_parser/`). Order Wars and Order Wars 556: replayer, games and daily statistics (`order-wars/`). |
-| **Pradeep Gandhe** | Applications: the defensive stale-quote shield (`plot_shield_report.py`) and the Market Plumbing Fragility Index (`plumbing.py`). |
-| **All members** | Research question, final report and presentation. |
+**Pradeep Gandhe**
+- Defensive stale-quote shield
+- Market Plumbing Fragility Index (MPFI)
 
-Order Wars art is by [Kenney](https://kenney.nl) and [0x72](https://0x72.itch.io) (CC0). References and data sources are listed in the final report.
+**All members**
+- Research question, final report and final presentation
+
+---
+
+References and data sources are listed in the final report. Order Wars artwork: [Kenney](https://kenney.nl) and [0x72](https://0x72.itch.io) (CC0).
