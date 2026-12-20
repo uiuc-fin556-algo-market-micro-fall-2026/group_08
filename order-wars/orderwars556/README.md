@@ -47,7 +47,7 @@ Your code gets one message at a time, in the order a trader in New Jersey would 
 |---|---|---|
 | Watch | Replay | Every message on three exchanges, the message tape, the trip from Chicago to New Jersey, and strategy signals |
 | | Book Map | The IEX order book as a heatmap over time, with Nasdaq's bid and ask, NQ and trades on top |
-| Play | Adverse Selection | You are the market maker. Pull your quote before you are hit at an old price, and compare with a strategy |
+| Play | Adverse Selection | You are the market maker. Pull your quote before you are hit at an old price, and compare with a strategy and with D_ant bot, who always takes the bad trades |
 | | Read the Book | A frozen order book. Call the next price move, and see if you beat two simple rules |
 | Measure | Compare days | Descriptive statistics for any days, side by side |
 | | Day X-ray | Six charts: message gaps, price lifetimes, book imbalance, spreads, volatility by time scale, buying pressure. Compare any two days |

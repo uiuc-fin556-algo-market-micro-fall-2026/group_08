@@ -62,8 +62,8 @@ When at least 90% of the size at QQQ's best prices is on the buy side, the next 
 ## Who moves first depends on the day
 We compared nine large stocks with NQ, 3 to 6 ms apart in each direction, about the time light needs to travel between them.
 
-- Calmer half of days: the stocks tend to move first on {h[0]} of {h[1]} days.
-- More volatile half: NQ tends to move first on {h[2]} of {h[3]} days.
+- More volatile half of days: NQ moved first on {h[2]} of {h[3]} days.
+- Calmer half: NQ moved first on {h[1]-h[0]} of {h[1]} days, and the stocks moved first on {h[0]}.
 - Rank correlation between volatility and NQ moving first: {Z['lead'][1]:.2f}, over {Z['lead'][0]} days.
 
 This is correlation. It does not prove that one causes the other. The calm days are also mostly early in the sample.

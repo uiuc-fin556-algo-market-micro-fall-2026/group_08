@@ -10,30 +10,30 @@ A **burst** is a move of at least 2.5 NQ points within 5 ms.
 ![Volatility and bursts](fig1_days.png)
 
 ## The old price disappears in milliseconds
-After an NQ burst, how often is QQQ's earlier best price still there on Nasdaq? Average of 36 days and 41,054 bursts:
+After an NQ burst, how often is QQQ's earlier best price still there on Nasdaq? Average of 56 days and 46,935 bursts:
 
 | Reaction time | Old price still there |
 |---|---|
-| 3 ms | 66% [62, 71] |
-| 4 ms | 43% [38, 47] |
-| 5 ms | 22% [18, 25] |
-| 10 ms | 8% [7, 9] |
+| 3 ms | 65% [62, 68] |
+| 4 ms | 42% [39, 45] |
+| 5 ms | 22% [19, 25] |
+| 10 ms | 9% [8, 11] |
 
 Light needs about 3.9 ms from Chicago. The price is often gone sooner, because prices in New Jersey start moving at about the same time.
 
 ![Speed](fig2_speed.png)
 
 ## The heavier side of the book points to the next move
-When at least 90% of the size at QQQ's best prices is on the buy side, the next price change is up 66% of the time. When at least 90% is on the sell side, it is up 34% of the time. The next move is often smaller than the spread, so this is not a profit.
+When at least 90% of the size at QQQ's best prices is on the buy side, the next price change is up 66% of the time. When at least 90% is on the sell side, it is up 35% of the time. The next move is often smaller than the spread, so this is not a profit.
 
 ![Book imbalance](fig3_imbalance.png)
 
 ## Who moves first depends on the day
 We compared nine large stocks with NQ, 3 to 6 ms apart in each direction, about the time light needs to travel between them.
 
-- Calmer half of days: the stocks tend to move first on 8 of 21 days.
-- More volatile half: NQ tends to move first on 22 of 22 days.
-- Rank correlation between volatility and NQ moving first: 0.88, over 43 days.
+- More volatile half of days: NQ moved first on 28 of 28 days.
+- Calmer half: NQ moved first on 18 of 28 days, and the stocks moved first on 10.
+- Rank correlation between volatility and NQ moving first: 0.87, over 56 days.
 
 This is correlation. It does not prove that one causes the other. The calm days are also mostly early in the sample.
 
