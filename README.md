@@ -9,7 +9,7 @@ Gies College of Business, University of Illinois Urbana-Champaign
 ### Deliverables
 
 - [Final Report](report/fin556_fall2026_grp08_final_report.pdf)
-- [Final Presentation](presentation/fin556_fall2026_grp08_final_presentation.pptx)
+- [Final Presentation](presentation/fin556_fall2026_grp08_final_presentation.pdf)
 
 ### Contents
 
