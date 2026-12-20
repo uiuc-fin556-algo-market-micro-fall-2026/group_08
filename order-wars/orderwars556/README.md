@@ -45,7 +45,9 @@ Your code gets one message at a time, in the order a trader in New Jersey would 
 ## Screens
 | Group | Screen | Shows |
 |---|---|---|
-| Watch | Replay | Every message on three exchanges, the message tape, the trip from Chicago to New Jersey, and strategy signals |
+| Watch | **Big Picture** | Two arenas on one clock, with the nearest support and resistance. Arena 1 is the whole battle: the armies at five prices a side, walls, commanders and a map of big levels. Arena 2 is the bid against the ask under a microscope: soldiers, the gap, trades and hidden orders, four updates a second |
+| | **Close-up** | The front line at the bid and ask, slowed down to single messages: the soldiers, the gap, a price ladder, an iceberg finder, hidden orders, sweeps and walls that vanish. **Single messages at this moment** takes you here from the Big Picture |
+| | Replay | Every message on three exchanges, the message tape, the trip from Chicago to New Jersey, and strategy signals |
 | | Book Map | The IEX order book as a heatmap over time, with Nasdaq's bid and ask, NQ and trades on top |
 | Play | Adverse Selection | You are the market maker. Pull your quote before you are hit at an old price, and compare with a strategy and with D_ant bot, who always takes the bad trades |
 | | Read the Book | A frozen order book. Call the next price move, and see if you beat two simple rules |
@@ -54,7 +56,20 @@ Your code gets one message at a time, in the order a trader in New Jersey would 
 | | Speed Test | How long QQQ's old price survives after NQ jumps, for any reaction time |
 | | Correlations | Heatmaps of what moves together, and who moves before or after NQ |
 
-Keys on Replay: space plays, and the arrow keys step one message.
+Keys on Replay and Close-up: space plays, and the arrow keys step one message.
+
+## Support, resistance and order patterns
+Support and resistance are prices where trading slowed or turned before: earlier days' highs, lows and busiest prices, today's open, first-half-hour range, average price, confirmed turning points, and large orders waiting on IEX. A level appears only once it could have been known. They are places to watch, not predictions.
+
+| Pattern | Our rule (`picture.py`) | What it cannot tell you |
+|---|---|---|
+| Iceberg-like refill | At least 3 times more trades at one price than it ever showed, and at least 1,000 shares or 20 NQ contracts | One refilling order and many separate traders look the same |
+| Large hidden order | 2,000 or more shares trade on Nasdaq at one price against orders that were never shown | How much was left |
+| Sweep | One side takes 4 or more prices, with 100 microseconds or less between trades | Whether it was one trader |
+| Vanishing wall | A large IEX order near the price leaves within 2 seconds without trading | Why it was cancelled |
+| Absorption | Very one-sided trading for 30 seconds, but the price does not follow | Who was on the other side |
+
+`python3 picture.py` prepares both screens for every day you have built. It takes about 20 seconds a day. The battlefield drawing library loads from the internet, so be online for the Big Picture.
 
 ## What the files can show
 CME and Nasdaq files hold the best price only; IEX has the full set of price levels, and we draw five. NQ bursts follow our report: 2.5 points within 5 ms.
@@ -62,4 +77,4 @@ CME and Nasdaq files hold the best price only; IEX has the full set of price lev
 ## Data rule
 Exchange data is licensed for UIUC coursework. `results/` holds finished numbers only: daily totals, averages, shares and correlations, plus half-hour averages of activity. `data/` and `signals/` hold real prices and messages, so git ignores them: **share them only through Illinois Box or OneDrive, never here.** That includes screenshots and screen recordings of real days. The `demo/` folder is random numbers from `demo_day.py` and is safe to publish.
 
-Art: Kenney Tiny Battle (CC0), see `art/licenses`.
+Art: Kenney Tiny Battle and Tanks, and 0x72 DungeonTileset II (all CC0), see `art/licenses`.

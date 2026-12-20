@@ -1,0 +1,2 @@
+// Simulated. Contains no exchange data.
+window.BIGINFO={"key": "DEMO:QQQ", "name": "QQQ \u00b7 invented demo tape", "symbol": "QQQ", "exchange": "DEMO", "kind": "eq", "tick": 0.01, "lot": 1, "unit": "shares", "depth": true, "open": false, "history": true, "options": false, "ref": null, "why": {"oi": "option open interest is not part of these feeds"}, "future": null, "theme": null, "days": ["2000-01-06"]};window.BIGDAYS=[["2000-01-06","simulated day"]];
