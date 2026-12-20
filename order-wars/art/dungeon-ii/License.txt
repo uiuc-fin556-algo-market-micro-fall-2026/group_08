@@ -1,0 +1,9 @@
+16x16 DungeonTileset II (v1.7)
+
+Created/distributed by 0x72 (https://0x72.itch.io/dungeontileset-ii)
+
+License: (Creative Commons Zero, CC0)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The author: "You can use this tileset for whatever you like (CC-0). Credit is not necessary."
+Only the 16 boss frames Order Wars draws are kept here (big_demon, ogre, chort, orc_warrior; 4 idle frames each).

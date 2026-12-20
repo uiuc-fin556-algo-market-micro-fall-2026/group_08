@@ -1,0 +1,2 @@
+// Simulated. Contains no exchange data.
+window.SIGNALS=window.SIGNALS||{};window.SIGNALS["00000000"]={"quote_shield":{"syms":["QQQ"],"notes":["Price about to rise","Price about to fall"],"rows":[[36347896427513,15000000,-2,0,1,null],[40827424958630,15000000,2,0,0,null],[45921878056378,15000000,2,0,0,null],[48644575081895,15000000,2,0,0,null],[52836876116855,15000000,2,0,0,null],[56146000298026,15000000,2,0,0,null]]}};

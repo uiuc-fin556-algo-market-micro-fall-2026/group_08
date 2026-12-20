@@ -1,0 +1,25 @@
+# Exchange data is licensed: it never goes into git. Code and docs only.
+data/
+out/
+*.pcap
+*.pcapng
+*.pcap.*
+*.zst
+*.gz
+*.csv
+*.parquet
+*.jsonl
+*.summary.json
+
+# built programs
+parsers/itch_tape
+parsers/mdp3_tape
+parsers/iex_tape
+parsers/NO_ZSTD
+
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.vscode/
+.idea/

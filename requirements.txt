@@ -6,3 +6,4 @@ matplotlib
 tzdata
 pillow
 reportlab
+scipy
