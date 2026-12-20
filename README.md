@@ -173,4 +173,3 @@ IEX quotes wider than 20 bps are ignored. Nasdaq does not publish the side of tr
 
 ---
 
-References and data sources are listed in the final report. Order Wars artwork: [Kenney](https://kenney.nl) and [0x72](https://0x72.itch.io) (CC0).
