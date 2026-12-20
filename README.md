@@ -72,7 +72,7 @@ The study measures quotes and markouts. None of the results should be read as tr
 | Event study | `burst_study/` | Burst detection, reaction measurement, charts and work log | 4 to 6 |
 | Sector analysis | `sector_analysis_volatile_days/` | Responses of 99 stocks by sector and market regime | 7 |
 | Iceberg test | `iceberg_orders/` | Iceberg-like fills around bursts | 8 |
-| Stale-quote shield | `plot_shield_report.py` | Charts of the shield backtest | 9.1 |
+| Stale-quote shield | `shield.py`, `plot_shield_report.py` | Shield backtest and its charts | 9.1 |
 | Fragility index | `plumbing.py` | Market Plumbing Fragility Index (MPFI) | 9.2 |
 | Report | `report/` | Final report, figures and the build script for the core study | |
 | Presentation | `presentation/` | Final presentation | |
@@ -95,12 +95,13 @@ Download `FIN_556_Results` from Illinois Box and place its day folders in `box_r
 | Reaction delay by symbol | `python burst_study/burst_delay.py --from 20250303 --to 20250314` |
 | Sector analysis | `python sector_analysis_volatile_days/sector_deepdive.py --confirmed` |
 | Iceberg test | `python iceberg_orders/iceberg_test.py` |
+| Stale-quote shield | `python shield.py --all`, then `python plot_shield_report.py` |
 | Fragility index | `python plumbing.py --data-dir box_results --bucket-min 15 --out-dir plumbing_results_15m` |
 | Core report | `python report/build_report.py` |
 
 Notes:
 - The sector analysis downloads CME and Nasdaq files from Box. The iceberg test needs the February 12 to 14 tick files, which are not included.
-- `plot_shield_report.py` reads `shield_results/`, the output of the backtest `shield.py`. Neither is included here.
+- `shield.py` downloads the CME and Nasdaq files of each day from Box and saves its output in `shield_results/`, which is not included. For a shorter run use `--from 2025-03-03 --to 2025-03-07`.
 - `build_report.py` rebuilds the core study. The final report was completed in LaTeX and adds the Order Wars and Applications sections. The script saves under the same file name, so keep a copy of the final report before running it.
 
 ### 6.3 Interactive demonstration
