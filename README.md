@@ -134,8 +134,8 @@ IEX quotes wider than 20 bps are ignored. Nasdaq does not publish the side of tr
 
 | Member | Work |
 |---|---|
-| **Dishant Sarvaiya** | NQ burst event study: burst detection, reaction measurement, Box pipeline and validation (`burst_study/`). Sector analysis (`sector_analysis_volatile_days/`) and iceberg test (`iceberg_orders/`). Core report and its build script (`report/`). |
-| **Siddharth Verma** | pcapkit, the CME, Nasdaq and IEX parsers (`main_parser/`). Order Wars and Order Wars 556: replayer, games and daily statistics (`order-wars/`). |
+| **Dishant Sarvaiya** | Parser and CME data: parsing of the CME futures captures, and the pipeline that runs several days in parallel, checks the files and uploads them to Box (`main_parser/engine/pipeline_parse_and_upload.py`). NQ burst event study: burst detection, reaction measurement, Box pipeline and validation (`burst_study/`). Sector analysis (`sector_analysis_volatile_days/`) and iceberg test (`iceberg_orders/`). Core report and its build script (`report/`). |
+| **Siddharth Verma** | Parser: the pcapkit toolkit for CME, Nasdaq and IEX (`main_parser/`). Order Wars and Order Wars 556: replayer, games and daily statistics (`order-wars/`). |
 | **Pradeep Gandhe** | Applications: the defensive stale-quote shield (`plot_shield_report.py`) and the Market Plumbing Fragility Index (`plumbing.py`). |
 | **All members** | Research question, final report and presentation. |
 
